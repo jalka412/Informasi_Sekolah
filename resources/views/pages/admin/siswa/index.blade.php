@@ -35,7 +35,7 @@
                                         <td>{{ $data->nama }}</td>
                                         <td>{{ $data->nis }}</td>
                                         <td>{{ $data->kelas->nama_kelas ?? '' }}</td>
-                                        <td><img src="{{ asset('storage/' . $data->foto) }}" alt="Foto Siswa" width="50"></td>
+                                        <td><img src="{{ $data->foto ? asset('storage/' . $data->foto) : 'https://avatar.iran.liara.run/public' }}" alt="Foto Siswa" width="50"></td>
                                         <td>
                                             <div class="d-flex">
                                                 <a href="{{ route('siswa.show', Crypt::encrypt($data->id)) }}" class="btn btn-primary btn-sm" style="margin-right: 8px"><i class="nav-icon fas fa-user"></i> &nbsp; Profile</a>

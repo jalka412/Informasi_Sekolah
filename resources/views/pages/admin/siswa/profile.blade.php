@@ -8,7 +8,7 @@
                 <div class="col-12 col-sm-12 col-lg-5">
                     <div class="card profile-widget">
                         <div class="profile-widget-header">
-                            <img alt="image" src="{{ url(Storage::url($siswa->foto)) }}" class="rounded-circle profile-widget-picture">
+                            <img alt="image" src="{{ $siswa->foto ? url(Storage::url($siswa->foto)) : 'https://avatar.iran.liara.run/public' }}" class="rounded-circle profile-widget-picture">
                             <div class="profile-widget-items">
                             <div class="profile-widget-item">
                                 <div class="profile-widget-item-label">NIP</div>

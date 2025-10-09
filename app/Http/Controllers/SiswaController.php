@@ -93,7 +93,7 @@ class SiswaController extends Controller
     public function show($id)
     {
         $id = Crypt::decrypt($id);
-        $siswas = Siswa::findOrFail($id);
+        $siswa = Siswa::findOrFail($id);
         return view('pages.admin.siswa.profile', compact('siswa'));
     }
 
@@ -101,37 +101,37 @@ class SiswaController extends Controller
     {
         $id = Crypt::decrypt($id);
         $kelas = Kelas::all();
-        $siswas = Siswa::findOrFail($id);
+        $siswa = Siswa::findOrFail($id);
         return view('pages.admin.siswa.edit', compact('siswa', 'kelas'));
     }
 
-    public function update(Request $request, Siswa $siswas)
+    public function update(Request $request, Siswa $siswa)
     {
-        if ($request->nis != $siswas->nis) {
+        if ($request->nis != $siswa->nis) {
             $this->validate($request, ['nis' => 'unique:siswas']);
         }
         
         $dataToUpdate = $request->only(['nama', 'nis', 'telp', 'alamat', 'kelas_id']);
 
         if ($request->hasFile('foto')) {
-            if ($siswas->foto && File::exists(storage_path('app/public/' . $siswas->foto))) {
-                File::delete(storage_path('app/public/' . $siswas->foto));
+            if ($siswa->foto && File::exists(storage_path('app/public/' . $siswa->foto))) {
+                File::delete(storage_path('app/public/' . $siswa->foto));
             }
             $dataToUpdate['foto'] = $request->file('foto')->store('images/siswa', 'public');
         }
 
-        $siswas->update($dataToUpdate);
+        $siswa->update($dataToUpdate);
 
         return redirect()->route('siswa.index')->with('success', 'Data siswa berhasil diubah');
     }
 
     public function destroy($id)
     {
-        $siswas = Siswa::find($id);
-        if ($siswas->foto && File::exists(storage_path('app/public/' . $siswas->foto))) {
-            File::delete(storage_path('app/public/' . $siswas->foto));
+        $siswa = Siswa::find($id);
+        if ($siswa->foto && File::exists(storage_path('app/public/' . $siswa->foto))) {
+            File::delete(storage_path('app/public/' . $siswa->foto));
         }
-        $siswas->delete();
+        $siswa->delete();
         return redirect()->route('siswa.index')->with('success', 'Data siswa berhasil dihapus');
     }
 }
