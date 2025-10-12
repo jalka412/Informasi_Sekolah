@@ -3,19 +3,22 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class PengumumanSekolah extends Model
 {
-    protected $fillable = ['start_at', 'end_at', 'description'];
+    use HasFactory;
 
-    protected $cast = [
-        'start_at' => 'date',
-        'end_at' => 'date'
+    protected $fillable = [
+        'siswa_id',
+        'status_lanjutan',
+        'nama_institusi',
+        'keterangan',
+        'tahun_kelulusan', // Pastikan baris ini ada
     ];
 
-    public function scopeActive($query)
+    public function siswa()
     {
-        return $query->where('start_at', '<=', now())
-            ->where('end_at', '>=', now());
+        return $this->belongsTo(Siswa::class);
     }
 }

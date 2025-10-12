@@ -36,14 +36,15 @@
                                         <td>{{ $data->nama }}</td>
                                         <td>{{ $data->nis }}</td>
                                         <td>{{ $data->kelas->nama_kelas ?? '' }}</td>
-                                        <td> @if ($data->status == 'Aktif')
-                <div class="badge badge-success">Aktif</div>
-            @elseif ($data->status == 'Lulus')
-                <div class="badge badge-primary">Lulus</div>
-            @else
-                <div class="badge badge-danger">Keluar</div>
-            @endif
-        </td>
+                                        <td> @if ($data->status == 'Murid Baru')
+        <div class="badge badge-info">Murid Baru</div> @elseif ($data->status == 'Aktif')
+        <div class="badge badge-success">Aktif</div>
+    @elseif ($data->status == 'Lulus')
+        <div class="badge badge-primary">Lulus</div>
+    @else
+        <div class="badge badge-danger">Keluar</div>
+    @endif
+</td>
                                         <td>
     <img src="{{ $data->foto ? Storage::url($data->foto) : asset('img/default-avatar.jpg') }}" alt="Foto {{ $data->nama }}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
 </td>

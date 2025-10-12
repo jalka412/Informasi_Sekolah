@@ -68,7 +68,7 @@ Route::group(['middleware' => ['auth', 'checkRole:admin']], function () {
     Route::get('/siswa/download-template', [SiswaController::class, 'downloadTemplate'])->name('siswa.download_template');
     Route::resource('user', UserController::class);
     Route::resource('jadwal', JadwalController::class);
-    Route::resource('pengumuman-sekolah', PengumumanSekolahController::class);
+    Route::resource('pengumuman', PengumumanSekolahController::class);
     Route::resource('pengaturan', PengaturanController::class);
     Route::post('siswa/import', [SiswaController::class, 'import'])->name('siswa.import');
     Route::get('siswa/export-template', [SiswaController::class, 'exportTemplate'])->name('siswa.export_template');

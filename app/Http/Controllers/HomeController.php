@@ -38,15 +38,25 @@ class HomeController extends Controller
     }
 
     public function admin()
-    {
-        $siswa = Siswa::count();
-        $guru = Guru::count();
-        $kelas = Kelas::count();
-        $mapel = Mapel::count();
-        $siswaBaru = Siswa::orderByDesc('id')->take(5)->orderBy('id')->first();
+{
+    $siswa = Siswa::count();
+    $guru = Guru::count();
+    $kelas = Kelas::count();
+    $mapel = Mapel::count();
 
-        return view('pages.admin.dashboard', compact('siswa', 'guru', 'kelas', 'mapel', 'siswaBaru'));
-    }
+    // Ambil 5 siswa dengan status 'Murid Baru'
+    $siswaBaru = Siswa::with('kelas')
+                      ->where('status', 'Murid Baru')
+                      ->latest()
+                      ->take(5)
+                      ->get();
+
+    // Ambil 5 pengumuman kelulusan terbaru
+    $pengumumanLulusan = PengumumanSekolah::with('siswa')->latest()->take(5)->get();
+
+    // [PERBAIKAN] Tambahkan 'pengumumanLulusan' ke dalam compact
+    return view('pages.admin.dashboard', compact('siswa', 'guru', 'kelas', 'mapel', 'siswaBaru', 'pengumumanLulusan'));
+}
 
     public function guru()
     {
