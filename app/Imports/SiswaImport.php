@@ -5,7 +5,7 @@ namespace App\Imports;
 use App\Models\Siswa;
 use App\Models\Kelas;
 use App\Models\Guru;
-use App\Models\Jurusan; // <-- Tambahkan ini
+use App\Models\Jurusan;
 
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
@@ -29,7 +29,7 @@ class SiswaImport implements ToModel, WithHeadingRow
 
             // Jika jurusan tidak bisa ditebak, lewati siswa ini
             if (!$jurusanId) {
-                return null; 
+                return null;
             }
 
             $placeholderGuru = Guru::where('nip', 'GURU-PLACEHOLDER')->first();
@@ -37,7 +37,7 @@ class SiswaImport implements ToModel, WithHeadingRow
             $kelas = Kelas::create([
                 'nama_kelas' => $namaKelas,
                 'jurusan_id' => $jurusanId,
-                'guru_id'    => $placeholderGuru->id, // Use the placeholder guru's ID
+                'guru_id'    => $placeholderGuru->id,
             ]);
         }
         // --- BATAS LOGIKA KELAS ---
@@ -55,7 +55,8 @@ class SiswaImport implements ToModel, WithHeadingRow
             'telp'          => !empty($row['telp']) ? $row['telp'] : 'Belum Diisi',
             'alamat'        => !empty($row['alamat']) ? $row['alamat'] : 'Belum Diisi',
             'jenis_kelamin' => $jenisKelamin,
-            'foto'          => 'images/siswa/default.png',
+            'status'        => $row['status'] ?? 'Aktif', // <-- SUDAH DITAMBAHKAN
+            'foto'          => null,
         ]);
     }
 
@@ -66,11 +67,10 @@ class SiswaImport implements ToModel, WithHeadingRow
     {
         $jurusans = Jurusan::all();
         foreach ($jurusans as $jurusan) {
-            // Jika nama jurusan (e.g., "TSM") ada di dalam nama kelas (e.g., "X TSM 1")
             if (str_contains(strtoupper($namaKelas), strtoupper($jurusan->nama_jurusan))) {
                 return $jurusan->id;
             }
         }
-        return null; // Return null jika tidak ada yang cocok
+        return null;
     }
 }

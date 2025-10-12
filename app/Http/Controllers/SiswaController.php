@@ -40,7 +40,7 @@ class SiswaController extends Controller
             'foto' => 'required|image|mimes:jpeg,png,jpg|max:2048'
         ]);
 
-        $fotoPath = $request->file('foto')->store('images/siswa', 'public');
+        $fotoPath = $request->file('foto')->store('siswa', 'public');
 
         Siswa::create([
             'nama' => $request->nama,
@@ -111,13 +111,13 @@ class SiswaController extends Controller
             $this->validate($request, ['nis' => 'unique:siswas']);
         }
         
-        $dataToUpdate = $request->only(['nama', 'nis', 'telp', 'alamat', 'kelas_id']);
+        $dataToUpdate = $request->only(['nama', 'nis', 'telp', 'alamat', 'kelas_id','status']);
 
         if ($request->hasFile('foto')) {
             if ($siswa->foto && File::exists(storage_path('app/public/' . $siswa->foto))) {
                 File::delete(storage_path('app/public/' . $siswa->foto));
             }
-            $dataToUpdate['foto'] = $request->file('foto')->store('images/siswa', 'public');
+            $dataToUpdate['foto'] = $request->file('foto')->store('siswa', 'public');
         }
 
         $siswa->update($dataToUpdate);

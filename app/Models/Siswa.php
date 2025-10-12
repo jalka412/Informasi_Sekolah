@@ -17,7 +17,8 @@ class Siswa extends Model
         'telp', 
         'alamat', 
         'foto',
-        'jenis_kelamin'
+        'jenis_kelamin',
+        'status'
     ];
 
     public function kelas()

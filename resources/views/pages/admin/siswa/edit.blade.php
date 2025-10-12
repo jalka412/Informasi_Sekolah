@@ -16,7 +16,11 @@
                             <form method="POST" action="{{ route('siswa.update', $siswa->id) }}" enctype="multipart/form-data">
                                 @csrf
                                 @method('PUT')
-                                <img src="{{ asset('img/siswa/'.$siswa->foto) }}" style="width: 120px" alt="foto siswa">
+                                @if ($siswa->foto)
+    <img src="{{ Storage::url($siswa->foto) }}" style="width: 120px; height: 120px; object-fit: cover; border-radius: 8px;" alt="foto siswa">
+@else
+    <img src="{{ asset('img/default-avatar.jpg') }}" style="width: 120px; height: 120px; object-fit: cover; border-radius: 8px;" alt="foto default">
+@endif
                                 <div class="form-group">
                                     <label for="foto">Foto Siswa</label>
                                     <div class="input-group">
@@ -57,6 +61,16 @@
                                         @endforeach
                                     </select>
                                 </div>
+
+
+<div class="form-group">
+    <label for="status">Status</label>
+    <select id="status" name="status" class="form-control @error('status') is-invalid @enderror">
+        <option value="Aktif" @if($siswa->status == 'Aktif') selected @endif>Aktif</option>
+        <option value="Lulus" @if($siswa->status == 'Lulus') selected @endif>Lulus</option>
+        <option value="Keluar" @if($siswa->status == 'Keluar') selected @endif>Keluar</option>
+    </select>
+</div>
 
                                 <button type="submit" class="btn btn-primary"><i class="nav-icon fas fa-save"></i> &nbsp; Simpan Perubahan</button>
                             </form>
