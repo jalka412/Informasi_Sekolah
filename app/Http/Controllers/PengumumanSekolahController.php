@@ -6,6 +6,7 @@ use App\Models\PengumumanSekolah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use App\Models\Siswa;
 
 class PengumumanSekolahController extends Controller
 {
@@ -22,45 +23,54 @@ class PengumumanSekolahController extends Controller
      * Show the form for creating a new resource.
      */
     public function create()
-    {
-        abort(404);
-    }
+{
+    // Ambil semua ID siswa yang sudah memiliki pengumuman.
+    // Pastikan hasilnya adalah array, bahkan jika kosong.
+    $siswaSudahAda = PengumumanSekolah::select('siswa_id')->pluck('siswa_id')->toArray();
+
+    // Ambil semua siswa yang berstatus 'Lulus'
+    // DAN yang ID-nya tidak ada di dalam array $siswaSudahAda.
+    // Urutkan berdasarkan nama agar mudah dicari.
+    $siswas = Siswa::where('status', 'Lulus')
+                   ->whereNotIn('id', $siswaSudahAda)
+                   ->orderBy('nama', 'asc')
+                   ->get();
+
+    // Kirim data siswa yang sudah difilter ke view.
+    return view('pages.admin.pengumuman.create', compact('siswas'));
+}
 
     /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
-    {
-        $validatedData = $request->validate([
-            'start_at' => 'required|date',
-            'end_at' => 'required|date|after_or_equal:start_at',
-            'description' => 'nullable|string',
-        ], [
-            'start_at.required' => 'Tanggal mulai harus diisi.',
-            'start_at.date' => 'Tanggal mulai harus berupa tanggal yang valid.',
-            'end_at.required' => 'Tanggal akhir harus diisi.',
-            'end_at.date' => 'Tanggal akhir harus berupa tanggal yang valid.',
-            'end_at.after_or_equal' => 'Tanggal akhir harus sama atau setelah tanggal mulai.',
-            'description.string' => 'Deskripsi harus berupa teks.',
-        ]);
+{
+    $request->validate([
+        'siswa_id' => 'required|unique:pengumuman_sekolahs,siswa_id',
+        'status_lanjutan' => 'required',
+        'nama_institusi' => 'nullable|string|max:255',
+        'keterangan' => 'nullable|string',
+        'tahun_kelulusan' => 'required|digits:4|integer|min:1990', // Pastikan validasi ini ada
+    ]);
 
-        try {
-            DB::beginTransaction();
+    PengumumanSekolah::create($request->all());
 
-            $pengumuman = new PengumumanSekolah();
-            $pengumuman->start_at = $request->start_at;
-            $pengumuman->end_at = $request->end_at;
-            $pengumuman->description = $request->description;
-            $pengumuman->save();
+    return redirect()->route('pengumuman.index')->with('success', 'Pengumuman berhasil ditambahkan.');
+}
 
-            DB::commit();
+public function update(Request $request, PengumumanSekolah $pengumuman)
+{
+    $request->validate([
+        'status_lanjutan' => 'required',
+        'nama_institusi' => 'nullable|string|max:255',
+        'keterangan' => 'nullable|string',
+        'tahun_kelulusan' => 'required|digits:4|integer|min:1990', // Pastikan validasi ini ada
+    ]);
 
-            return redirect()->route('pengumuman-sekolah.index')->with('success', 'Pengumuman berhasil disimpan.');
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return redirect()->back()->withInput()->with('error', 'Terjadi kesalahan saat menyimpan pengumuman: ' . $e->getMessage());
-        }
-    }
+    $pengumuman->update($request->all());
+
+    return redirect()->route('pengumuman.index')->with('success', 'Pengumuman berhasil diubah.');
+}
 
     /**
      * Display the specified resource.
@@ -79,41 +89,6 @@ class PengumumanSekolahController extends Controller
         return view('pages.admin.pengumuman.edit', compact('pengumuman'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        $this->validate($request, [
-            'start_at' => 'required|date',
-            'end_at' => 'required|date|after_or_equal:start_at',
-            'description' => 'nullable|string',
-        ], [
-            'start_at.required' => 'Tanggal mulai harus diisi.',
-            'start_at.date' => 'Tanggal mulai harus berupa tanggal yang valid.',
-            'end_at.required' => 'Tanggal akhir harus diisi.',
-            'end_at.date' => 'Tanggal akhir harus berupa tanggal yang valid.',
-            'end_at.after_or_equal' => 'Tanggal akhir harus sama atau setelah tanggal mulai.',
-            'description.string' => 'Deskripsi harus berupa teks.',
-        ]);
-
-        try {
-            DB::beginTransaction();
-
-            $pengumuman = PengumumanSekolah::findOrFail($id);
-            $pengumuman->start_at = $request->start_at;
-            $pengumuman->end_at = $request->end_at;
-            $pengumuman->description = $request->description;
-            $pengumuman->save();
-
-            DB::commit();
-
-            return redirect()->route('pengumuman-sekolah.index')->with('success', 'Pengumuman berhasil diperbarui.');
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return redirect()->back()->withInput()->with('error', 'Terjadi kesalahan saat memperbarui pengumuman: ' . $e->getMessage());
-        }
-    }
 
     /**
      * Remove the specified resource from storage.

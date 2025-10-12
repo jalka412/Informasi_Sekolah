@@ -66,7 +66,7 @@
 <div class="form-group">
     <label for="status">Status</label>
     <select id="status" name="status" class="form-control @error('status') is-invalid @enderror">
-        <option value="Aktif" @if($siswa->status == 'Aktif') selected @endif>Aktif</option>
+        <option value="Murid Baru" @if($siswa->status == 'Murid Baru') selected @endif>Murid Baru</option> <option value="Aktif" @if($siswa->status == 'Aktif') selected @endif>Aktif</option>
         <option value="Lulus" @if($siswa->status == 'Lulus') selected @endif>Lulus</option>
         <option value="Keluar" @if($siswa->status == 'Keluar') selected @endif>Keluar</option>
     </select>
