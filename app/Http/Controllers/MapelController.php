@@ -9,107 +9,60 @@ use Illuminate\Support\Facades\Crypt;
 
 class MapelController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
-        $jurusan = Jurusan::OrderBy('nama_jurusan', 'asc')->get();
-        $mapel = Mapel::OrderBy('nama_mapel', 'asc')->get();
-
+        $jurusan = Jurusan::orderBy('nama_jurusan', 'asc')->get();
+        $mapel = Mapel::with('jurusans')->orderBy('nama_mapel', 'asc')->get();
         return view('pages.admin.mapel.index', compact('mapel', 'jurusan'));
     }
 
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        abort(404);
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * PERBAIKAN: Method store() HARUS diakhiri redirect().
      */
     public function store(Request $request)
     {
         $this->validate($request, [
-            'nama_mapel' => 'required|unique:mapels',
-            'jurusan_id' => 'required'
-        ], [
-            'nama_mapel.unique' => 'Nama Mapel sudah ada',
+            'nama_mapel' => 'required',
+            'jurusans'   => 'required|array',
         ]);
 
-        Mapel::updateOrCreate(
-            [
-                'id' => $request->mapel_id
-            ],
-            [
-                'nama_mapel' => $request->nama_mapel,
-                'jurusan_id' => $request->jurusan_id,
-            ]
-        );
+        $mapel = Mapel::create(['nama_mapel' => $request->nama_mapel]);
+        $mapel->jurusans()->attach($request->jurusans);
 
-        return back()->with('success', 'Data mapel berhasil diperbarui!');
+        // INI SOLUSINYA
+        return redirect()->route('mapel.index')->with('success', 'Data mata pelajaran berhasil ditambahkan');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        abort(404);
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
         $id = Crypt::decrypt($id);
-        $mapel = Mapel::findOrFail($id);
-
-        return view('pages.admin.mapel.edit', compact('mapel'));
+        $jurusan = Jurusan::all();
+        $mapel = Mapel::with('jurusans')->findOrFail($id);
+        return view('pages.admin.mapel.edit', compact('mapel', 'jurusan'));
     }
 
     /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * PERBAIKAN: Method update() HARUS diakhiri redirect().
      */
     public function update(Request $request, $id)
     {
-        $data = $request->all();
-        $mapel = Mapel::findOrFail($id);
-        $mapel->update($data);
+        $this->validate($request, [
+            'nama_mapel' => 'required',
+            'jurusans'   => 'required|array',
+        ]);
 
-        return redirect()->route('mapel.index')->with('success', 'Data mapel berhasil diperbarui!');
+        $mapel = Mapel::findOrFail($id);
+        $mapel->update(['nama_mapel' => $request->nama_mapel]);
+        $mapel->jurusans()->sync($request->jurusans);
+
+        // INI SOLUSINYA
+        return redirect()->route('mapel.index')->with('success', 'Data mata pelajaran berhasil diperbarui');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
-        Mapel::find($id)->delete();
+        $mapel = Mapel::find($id);
+        $mapel->delete();
         return back()->with('success', 'Data mapel berhasil dihapus!');
     }
 }

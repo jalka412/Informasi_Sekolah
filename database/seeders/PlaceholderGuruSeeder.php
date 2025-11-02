@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Guru;
+use Illuminate\Database\Seeder;
 
 class PlaceholderGuruSeeder extends Seeder
 {
@@ -14,14 +14,13 @@ class PlaceholderGuruSeeder extends Seeder
      */
     public function run()
     {
-        Guru::updateOrCreate(
-            ['nip' => 'GURU-PLACEHOLDER'], // Unique identifier
-            [
-                'nama' => 'Belum Ditentukan',
-                'mapel_id' => 1, // Assuming a mapel with ID 1 exists.
-                'no_telp' => '0000',
-                'alamat' => '-',
-            ]
-        );
+        // Guru ini digunakan sebagai Wali Kelas default jika guru lain dihapus
+        Guru::create([
+            'nama' => 'WALI KELAS PLACHOLDER',
+            'nip' => 'GURU-PLACEHOLDER',
+            'no_telp' => '0000',
+            'alamat' => 'Alamat Sekolah',
+            // 'mapel_id' DIHAPUS
+        ]);
     }
 }

@@ -10,8 +10,12 @@
                 <div class="card">
                     <div class="card-header d-flex justify-content-between">
                         <h4>List Guru</h4>
-                        <button class="btn btn-primary" data-toggle="modal" data-target="#exampleModal"><i class="nav-icon fas fa-folder-plus"></i>&nbsp; Tambah Data Guru</button>
-                    </div>
+                        
+                        <div>
+                            <button class="btn btn-primary" data-toggle="modal" data-target="#exampleModal"><i class="nav-icon fas fa-folder-plus"></i>&nbsp; Tambah Data Guru</button>
+                            <button class="btn btn-success" data-toggle="modal" data-target="#importGuruModal"><i class="nav-icon fas fa-file-import"></i>&nbsp; Import Data Guru</button>
+                        </div>
+                        </div>
                     <div class="card-body">
                         @include('partials.alert')
                         <div class="table-responsive">
@@ -31,7 +35,12 @@
                                         <td>{{ $loop->iteration }}</td>
                                         <td>{{ $data->nama }}</td>
                                         <td>{{ $data->nip }}</td>
-                                        <td>{{ $data->mapel->nama_mapel }} | {{ $data->mapel->jurusan->nama_jurusan }}</td>
+                                        
+                                        <td>
+                                            @foreach($data->mapels as $mapel)
+                                                <span class="badge badge-info">{{ $mapel->nama_mapel }}</span>
+                                            @endforeach
+                                        </td>
                                         <td>
                                             <div class="d-flex">
                                                 <a href="{{ route('guru.show', Crypt::encrypt($data->id)) }}" class="btn btn-primary btn-sm" style="margin-right: 8px"><i class="nav-icon fas fa-user"></i> &nbsp; Profile</a>
@@ -51,12 +60,12 @@
                     </div>
                 </div>
             </div>
+
             <div class="modal fade" tabindex="-1" role="dialog" id="exampleModal">
                 <div class="modal-dialog" role="document">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title">Tambah Mata Pelajaran</h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <h5 class="modal-title">Tambah Data Guru</h5> <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                 <span aria-hidden="true">&times;</span>
                             </button>
                         </div>
@@ -91,19 +100,17 @@
                                                 <input type="number" id="no_telp" name="no_telp" class="form-control @error('no_telp') is-invalid @enderror" placeholder="{{ __('No. Telp Guru') }}" value="{{ old('no_telp') }}">
                                             </div>
                                         </div>
+                                        
                                         <div class="form-group">
-                                            <label for="mapel_id">Mapel</label>
-                                            <select id="mapel_id" name="mapel_id" class="select2 form-control @error('mapel_id') is-invalid @enderror">
-                                                <option value="">-- Pilih Mapel --</option>
+                                            <label for="mapels">Mapel yang Diampu</label>
+                                            <select id="mapels" name="mapels[]" class="select2 form-control @error('mapels') is-invalid @enderror" multiple="">
                                                 @foreach ($mapel as $data )
                                                 <option value="{{ $data->id }}">{{ $data->nama_mapel }}</option>
                                                 @endforeach
                                             </select>
                                         </div>
                                         <div class="form-group">
-                                            <label>Textarea</label>
-                                            <textarea id="alamat" name="alamat" class="form-control @error('alamat') is-invalid @enderror" placeholder="{{ __('Alamat') }}" value="{{ old('alamat') }}"></textarea>
-                                        </div>
+                                            <label>Alamat</label> <textarea id="alamat" name="alamat" class="form-control @error('alamat') is-invalid @enderror" placeholder="{{ __('Alamat') }}">{{ old('alamat') }}</textarea> </div>
                                         <div class="form-group">
                                             <label for="foto">Foto Guru</label>
                                             <div class="input-group">
@@ -124,9 +131,40 @@
                     </div>
                 </div>
             </div>
-        </div>
+            </div>
     </div>
 </section>
+
+<div class="modal fade" id="importGuruModal" tabindex="-1" role="dialog" aria-labelledby="importGuruModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="importGuruModalLabel">Import Data Guru</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <form action="{{ route('guru.import') }}" method="POST" enctype="multipart/form-data"> 
+        @csrf
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Pilih File Excel/CSV (Data Lengkap)</label>
+            <input type="file" name="file" class="form-control" required>
+            <small class="form-text text-muted">Anda bisa langsung mengunggah file `template_guru.xlsx` yang Anda miliki.</small>
+          </div>
+            <a href="{{ route('guru.export_template') }}">Download Template (Kolom Kosong) di sini</a>
+            <p class="text-info mt-2">
+                <small><strong>Catatan:</strong> Sistem akan membaca kolom `NIP`, `NAMA`, `MAPEL YANG DIAMPU`, dan data kepegawaian lainnya. Jika mapel belum ada di database, akan dibuat otomatis.</small>
+            </p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary">Import</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
 @endsection
 
 @push('script')
@@ -160,9 +198,8 @@
             // 2. Cek apakah ada parameter 'action' dengan nilai 'add'
             if (urlParams.get('action') === 'add') {
                 // 3. Jika ada, buka modal untuk menambah guru.
-                // Ganti '#exampleModal' jika ID modal Anda berbeda.
                 $('#exampleModal').modal('show');
             }
         });
-    </script>
+</script>
 @endpush

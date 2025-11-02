@@ -28,7 +28,11 @@
                                     <tr>
                                         <td>{{ $loop->iteration }}</td>
                                         <td>{{ $data->nama_mapel }}</td>
-                                        <td>{{ $data->jurusan->nama_jurusan }}</td>
+                                        <td>
+    @foreach($data->jurusans as $jurusan)
+        <span class="badge badge-primary">{{ $jurusan->nama_jurusan }}</span>
+    @endforeach
+</td>
                                         <td>
                                             <div class="d-flex">
                                                 <a href="{{ route('mapel.edit', Crypt::encrypt($data->id)) }}" class="btn btn-success btn-sm"><i class="nav-icon fas fa-edit"></i> &nbsp; Edit</a>
@@ -78,14 +82,13 @@
                                             <input type="text" id="nama_mapel" name="nama_mapel" class="form-control @error('nama_mapel') is-invalid @enderror" placeholder="{{ __('Nama Mata Pelajaran') }}">
                                         </div>
                                         <div class="form-group">
-                                            <label for="jurusan_id">Jurusan</label>
-                                            <select id="jurusan_id" name="jurusan_id" class="select2 form-control @error('jurusan_id') is-invalid @enderror">
-                                                <option value="">-- Pilih Jurusan --</option>
-                                                @foreach ($jurusan as $data)
-                                                <option value="{{ $data->id }}">{{ $data->nama_jurusan }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
+    <label for="jurusans">Jurusan</label>
+    <select id="jurusans" name="jurusans[]" class="select2 form-control @error('jurusans') is-invalid @enderror" multiple="">
+        @foreach ($jurusan as $data )
+        <option value="{{ $data->id }}">{{ $data->nama_jurusan }}</option>
+        @endforeach
+    </select>
+</div>
                                     </div>
                                 </div>
                                 <div class="modal-footer br">

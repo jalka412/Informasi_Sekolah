@@ -46,17 +46,22 @@
                                 <textarea id="alamat" name="alamat" class="form-control @error('alamat') is-invalid @enderror" placeholder="{{ __('Alamat') }}">{{ $guru->alamat }}</textarea>
                             </div>
                             <div class="form-group">
-                                <label for="mapel_id">Mata Pelajaran</label>
-                                <select id="mapel_id" name="mapel_id" class="select2bs4 form-control @error('mapel_id') is-invalid @enderror">
-                                    <option value="">-- Pilih Mapel --</option>
-                                    @foreach ($mapel as $data )
-                                    <option value="{{ $data->id }}" @if ($guru->mapel_id == $data->id)
-                                        selected
-                                        @endif
-                                        >{{ $data->nama_mapel }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
+    <label for="mapels">Mata Pelajaran</LAbel>
+    <select id="mapels" name="mapels[]" class="select2 form-control @error('mapels') is-invalid @enderror" multiple="">
+        @php
+            // Ambil ID mapel yang sudah terelasi dengan guru ini
+            $selectedMapels = $guru->mapels->pluck('id')->toArray();
+        @endphp
+        @foreach ($mapel as $data )
+        <option value="{{ $data->id }}"
+            {{-- Cek apakah ID mapel ada di dalam array $selectedMapels --}}
+            @if (in_array($data->id, $selectedMapels))
+                selected
+            @endif
+        >{{ $data->nama_mapel }}</option>
+        @endforeach
+    </select>
+</div>
 
                             <button type="submit" class="btn btn-primary"><i class="nav-icon fas fa-save"></i> &nbsp; Simpan Perubahan</button>
                         </form>

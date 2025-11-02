@@ -8,155 +8,138 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\File;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Imports\GuruImport;
+use App\Exports\GuruTemplateExport;
 
 class GuruController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
         $mapel = Mapel::orderBy('nama_mapel', 'asc')->get();
-        $guru = Guru::orderBy('nama', 'asc')->get();
+        // Memanggil relasi 'mapels' (plural) yang baru
+        $guru = Guru::with('mapels')->orderBy('nama', 'asc')->get();
         return view('pages.admin.guru.index', compact('guru', 'mapel'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
         abort(404);
     }
 
     /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * PERBAIKAN: Method store() HARUS diakhiri redirect().
      */
     public function store(Request $request)
     {
-
         $this->validate($request, [
             'nama' => 'required',
             'nip' => 'required|unique:gurus',
             'no_telp' => 'required',
             'alamat' => 'required',
-            'mapel_id' => 'required',
+            'mapels' => 'required|array',
             'foto' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048'
-        ], [
-            'nip.unique' => 'NIP sudah terdaftar',
         ]);
 
-        if(isset($request->foto)){
-            $file = $request->file('foto');
-            $namaFoto = time() . '.' . $file->getClientOriginalExtension();
-            $foto = $file->storeAs('images/guru', $namaFoto, 'public');
-        }
+        $fotoPath = $request->file('foto')->store('images/guru', 'public');
 
         $guru = new Guru;
         $guru->nama = $request->nama;
         $guru->nip = $request->nip;
         $guru->no_telp = $request->no_telp;
         $guru->alamat = $request->alamat;
-        $guru->mapel_id = $request->mapel_id;
-        $guru->foto = $foto;
-        $guru->save();
+        $guru->foto = $fotoPath;
+        
+        $guru->save(); // $guru tetap objek, BUKAN boolean true
 
+        $guru->mapels()->attach($request->mapels);
 
+        // INI SOLUSINYA: Selalu redirect setelah store
         return redirect()->route('guru.index')->with('success', 'Data guru berhasil ditambahkan');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show($id)
     {
         $id = Crypt::decrypt($id);
-        $guru = Guru::findOrFail($id);
-
+        $guru = Guru::with('mapels')->findOrFail($id);
         return view('pages.admin.guru.profile', compact('guru'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
         $id = Crypt::decrypt($id);
         $mapel = Mapel::all();
-        $guru = Guru::findOrFail($id);
-
+        $guru = Guru::with('mapels')->findOrFail($id);
         return view('pages.admin.guru.edit', compact('guru', 'mapel'));
     }
 
     /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * PERBAIKAN: Method update() HARUS diakhiri redirect().
      */
     public function update(Request $request, $id)
     {
+        $guru = Guru::find($id);
+
+        if ($request->input('nip') != $guru->nip) {
+             $this->validate($request, [ 'nip' => 'required|unique:gurus' ]);
+        }
+        
         $this->validate($request, [
-            'nip' => 'required|unique:gurus'
-        ], [
-            'nip.unique' => 'NIP sudah terdaftar',
+            'nama' => 'required',
+            'no_telp' => 'required',
+            'alamat' => 'required',
+            'mapels' => 'required|array',
         ]);
 
-        $guru = Guru::find($id);
-        $guru->nama = $request->input('nama');
-        $guru->nip = $request->input('nip');
-        $guru->no_telp = $request->input('no_telp');
-        $guru->alamat = $request->input('alamat');
-        $guru->mapel_id = $request->input('mapel_id');
+        $dataToUpdate = $request->only(['nama', 'nip', 'no_telp', 'alamat']);
 
         if($request->hasFile('foto'))
         {
-            $lokasi = 'images/guru/'.$guru->foto;
-            if(File::exists($lokasi)) {
-                File::delete($lokasi);
+            if ($guru->foto && File::exists(storage_path('app/public/' . $guru->foto))) {
+                // Perbaikan syntax error dari chat sebelumnya
+                File::delete(storage_path('app/public/' . $guru->foto)); 
             }
-            $foto = $request->file('foto');
-            $namaFoto = time() . '.' . $foto->getClientOriginalExtension();
-            $tujuanFoto = public_path('/images/guru');
-            $foto->move($tujuanFoto, $namaFoto);
-            $guru->foto = $namaFoto;
+            $dataToUpdate['foto'] = $request->file('foto')->store('images/guru', 'public');
         }
 
-        $guru->update();
+        $guru->update($dataToUpdate); // $guru tetap objek
 
+        $guru->mapels()->sync($request->mapels ?? []);
+
+        // INI SOLUSINYA: Selalu redirect setelah update
         return redirect()->route('guru.index')->with('success', 'Data guru berhasil diperbarui');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
         $guru = Guru::find($id);
-        $guru->delete();
+        if (!$guru) { return back()->with('error', 'Data guru tidak ditemukan!'); }
 
-        // Hapus data user
+        if ($guru->foto && File::exists(storage_path('app/public/' . $guru->foto))) {
+            File::delete(storage_path('app/public/' . $guru->foto));
+        }
+        
         if($user = User::where('id', $guru->user_id)->first()){
             $user->delete();
         }
+        
+        $guru->delete();
+        return back()->with('success', 'Data guru berhasil dihapus!');
+    }
 
-        return back()->with('success', 'Data mapel berhasil dihapus!');
+    public function import(Request $request)
+    {
+        $request->validate(['file' => 'required|mimes:csv,xls,xlsx']);
+        try {
+            Excel::import(new GuruImport, $request->file('file'));
+            return redirect()->route('guru.index')->with('success', 'Data guru berhasil diimpor!');
+        } catch (\Exception $e) {
+            return redirect()->route('guru.index')->with('error', 'Terjadi kesalahan. Pastikan NIP unik. Pesan: ' . $e->getMessage());
+        }
+    }
+
+    public function exportTemplate()
+    {
+        return Excel::download(new GuruTemplateExport, 'template_guru_kosong.xlsx');
     }
 }

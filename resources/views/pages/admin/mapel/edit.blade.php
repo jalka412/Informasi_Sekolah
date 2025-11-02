@@ -21,21 +21,22 @@
                                     <input type="text" id="nama_mapel" name="nama_mapel" class="form-control @error('nama_mapel') is-invalid @enderror" placeholder="{{ __('Nama Mata Pelajaran') }}" value="{{ $mapel->nama_mapel }}">
                                 </div>
                                 <div class="form-group">
-                                    <label for="jurusan">Jurusan</label>
-                                    <select id="jurusan" name="jurusan" class="select2bs4 form-control @error('jurusan') is-invalid @enderror">
-                                        <option value="">-- Pilih Jurusan --</option>
-                                        <option value="IPA"
-                                            @if ($mapel->jurusan == "IPA")
-                                                selected
-                                            @endif
-                                        >IPA</option>
-                                        <option value="IPS"
-                                            @if ($mapel->jurusan == "IPS")
-                                                selected
-                                            @endif
-                                        >IPS</option>
-                                    </select>
-                                </div>
+    <label for="jurusans">Jurusan</label>
+    <select id="jurusans" name="jurusans[]" class="select2 form-control @error('jurusans') is-invalid @enderror" multiple="">
+        @php
+            // Ambil ID jurusan yang sudah terelasi dengan mapel ini
+            $selectedJurusans = $mapel->jurusans->pluck('id')->toArray();
+        @endphp
+        @foreach ($jurusan as $data )
+        <option value="{{ $data->id }}"
+            {{-- Cek apakah ID jurusan ada di dalam array $selectedJurusans --}}
+            @if (in_array($data->id, $selectedJurusans))
+                selected
+            @endif
+        >{{ $data->nama_jurusan }}</option>
+        @endforeach
+    </select>
+</div>
                                 <div class="card-footer">
                                     <button type="submit" class="btn btn-primary"><i class="nav-icon fas fa-save"></i> &nbsp; Simpan Perubahan</button>
                                 </div>

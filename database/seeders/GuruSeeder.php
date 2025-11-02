@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Guru;
+use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 class GuruSeeder extends Seeder
 {
@@ -15,25 +15,30 @@ class GuruSeeder extends Seeder
      */
     public function run()
     {
-        Schema::disableForeignKeyConstraints();
-        DB::table('gurus')->truncate();
-        Schema::enableForeignKeyConstraints();
-
-        DB::table('gurus')->insert([
-            [
-                'nama' => 'Budi Santoso',
+        // Ambil user 'guru' yang dibuat di UserSeeder
+        $user1 = User::where('nip', '1234567890')->first();
+        if ($user1) {
+            Guru::create([
+                'user_id' => $user1->id,
+                'nama' => 'Guru Matematika',
                 'nip' => '1234567890',
-                'mapel_id' => 1,
                 'no_telp' => '081234567890',
-                'alamat' => 'Jl. Budi Santoso',
-            ],
-            [
-                'nama' => 'Gunawan Efendi',
+                'alamat' => 'Jl. Guru 1',
+                // 'mapel_id' DIHAPUS
+            ]);
+        }
+
+        // Contoh guru kedua
+        $user2 = User::where('nip', '0987654321')->first();
+        if ($user2) {
+            Guru::create([
+                'user_id' => $user2->id,
+                'nama' => 'Guru Bahasa Indonesia',
                 'nip' => '0987654321',
-                'mapel_id' => 2,
                 'no_telp' => '089876543210',
-                'alamat' => 'Jl. Gunawan Efendi',
-            ],
-        ]);
+                'alamat' => 'Jl. Guru 2',
+                // 'mapel_id' DIHAPUS
+            ]);
+        }
     }
 }

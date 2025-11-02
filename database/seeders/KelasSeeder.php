@@ -2,9 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Models\Guru;
+use App\Models\Jurusan;
+use App\Models\Kelas;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 class KelasSeeder extends Seeder
 {
@@ -15,21 +16,31 @@ class KelasSeeder extends Seeder
      */
     public function run()
     {
-        Schema::disableForeignKeyConstraints();
-        DB::table('kelas')->truncate();
-        Schema::enableForeignKeyConstraints();
+        // Ambil ID guru placeholder sebagai wali kelas default
+        $waliKelas = Guru::where('nip', 'GURU-PLACEHOLDER')->first();
+        if (!$waliKelas) {
+            // Jika placeholder tidak ada, ambil guru pertama
+            $waliKelas = Guru::first();
+        }
 
-        DB::table('kelas')->insert([
-            [
-                'nama_kelas' => 'X IPA 1',
-                'jurusan_id' => 1,
-                'guru_id' => 1,
-            ],
-            [
-                'nama_kelas' => 'X IPS 1',
-                'jurusan_id' => 2,
-                'guru_id' => 2,
-            ],
-        ]);
+        // Ambil Jurusan
+        $tjkt = Jurusan::where('nama_jurusan', 'TJKT')->first();
+        $tsm = Jurusan::where('nama_jurusan', 'TSM')->first();
+
+        if ($waliKelas && $tjkt) {
+            Kelas::create([
+                'nama_kelas' => 'X TJKT 1',
+                'jurusan_id' => $tjkt->id,
+                'guru_id' => $waliKelas->id, // ID Wali Kelas
+            ]);
+        }
+        
+        if ($waliKelas && $tsm) {
+            Kelas::create([
+                'nama_kelas' => 'X TSM 1',
+                'jurusan_id' => $tsm->id,
+                'guru_id' => $waliKelas->id, // ID Wali Kelas
+            ]);
+        }
     }
 }

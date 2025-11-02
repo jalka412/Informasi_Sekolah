@@ -34,7 +34,18 @@ class HomeController extends Controller
      */
     public function index()
     {
-        return view('home');
+        $user = Auth::user();
+
+        if($user->roles == 'admin') {
+            return redirect()->route('admin.dashboard');
+        } elseif($user->roles == 'guru') {
+            return redirect()->route('guru.dashboard');
+        } elseif($user->roles == 'orangtua'){
+            return redirect()->route('orangtua.dashboard');
+        } else {
+            // Asumsi default adalah siswa
+            return redirect()->route('siswa.dashboard');
+        }
     }
 
     public function admin()
