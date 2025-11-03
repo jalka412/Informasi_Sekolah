@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('orangtuas', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->references('id')->on('users')->onDelete('cascade');
-            $table->string('alamat');
-            $table->string('no_telp');
+            $table->string('alamat')->nullable();
+            $table->string('no_telp')->nullable();
             $table->timestamps();
         });
     }

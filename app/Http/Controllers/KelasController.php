@@ -3,119 +3,90 @@
 namespace App\Http\Controllers;
 
 use App\Models\Guru;
-use App\Models\Kelas;
 use App\Models\Jurusan;
+use App\Models\Kelas;
+use App\Models\Siswa;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Crypt;
 
 class KelasController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
-        // Ambil semua jurusan beserta kelas-kelasnya (eager loading)
-        $jurusan = Jurusan::with('kelas')->orderBy('nama_jurusan', 'asc')->get();
+        // Ambil semua kelas dengan relasi guru & jurusan
+        $kelas = Kelas::with('jurusan', 'guru')->orderBy('nama_kelas', 'asc')->get();
 
-        // Ambil data guru yang tersedia untuk form
-        $assignedGuruIds = Kelas::pluck('guru_id')->all();
-        $availableGurus = Guru::whereNotIn('id', $assignedGuruIds)->get();
+        // Semua jurusan untuk accordion
+        $jurusan = Jurusan::all();
 
-        // Kirim data ke view
-        return view('pages.admin.kelas.index', compact('jurusan', 'availableGurus'));
+        // Semua guru
+        $guru = Guru::orderBy('nama', 'asc')->get();
+
+        // Hanya guru yang belum jadi wali kelas
+        $availableGurus = Guru::whereDoesntHave('kelas')->orderBy('nama', 'asc')->get();
+
+        return view('pages.admin.kelas.index', compact('kelas', 'jurusan', 'guru', 'availableGurus'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
         abort(404);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request)
     {
         $this->validate($request, [
-            'nama_kelas' => 'required',
+            'nama_kelas' => 'required|unique:kelas',
             'jurusan_id' => 'required',
-            'guru_id' => 'required|unique:kelas,guru_id',
-        ], [
-            'guru_id.unique' => 'Guru ini sudah menjadi wali kelas lain.',
+            'guru_id'    => 'required',
         ]);
 
-        Kelas::create($request->all());
+        Kelas::create([
+            'nama_kelas' => $request->nama_kelas,
+            'jurusan_id' => $request->jurusan_id,
+            'guru_id'    => $request->guru_id,
+        ]);
 
         return redirect()->route('kelas.index')->with('success', 'Data kelas berhasil ditambahkan');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show($id)
     {
-        $kelas = Kelas::with('siswa', 'guru', 'jurusan')->findOrFail($id);
-        return view('pages.admin.kelas.show', compact('kelas'));
+        $kelas = Kelas::findOrFail($id);
+        $siswa = Siswa::where('kelas_id', $id)->get();
+        return view('pages.admin.kelas.show', compact('kelas', 'siswa'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
-        // $id = Crypt::decrypt($id);
         $kelas = Kelas::findOrFail($id);
-        $guru = Guru::all();
-        return view('pages.admin.kelas.edit', compact('kelas', 'guru'));
+        $jurusan = Jurusan::all();
+        $guru = Guru::orderBy('nama', 'asc')->get();
+
+        return view('pages.admin.kelas.edit', compact('kelas', 'jurusan', 'guru'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(Request $request, $id)
     {
+        $kelas = Kelas::findOrFail($id);
+
         $this->validate($request, [
-            'guru_id' => 'required|unique:kelas'
-        ], [
-            'guru_id.unique' => 'Guru sudah memiliki kelas'
+            'nama_kelas' => 'required',
+            'guru_id'    => 'required',
         ]);
 
-        $data = $request->all();
-        $kelas = Kelas::findOrFail($id);
-        $kelas->update($data);
+        $kelas->update([
+            'nama_kelas' => $request->nama_kelas,
+            'guru_id'    => $request->guru_id,
+        ]);
 
         return redirect()->route('kelas.index')->with('success', 'Data kelas berhasil diperbarui');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
-        Kelas::find($id)->delete();
+        $kelas = Kelas::findOrFail($id);
+        $kelas->delete();
+
         return back()->with('success', 'Data kelas berhasil dihapus!');
     }
 }

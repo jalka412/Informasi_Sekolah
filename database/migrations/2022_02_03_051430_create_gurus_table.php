@@ -19,8 +19,8 @@ class CreateGurusTable extends Migration
             $table->string('nama');
             $table->string('nip');
             $table->bigInteger('mapel_id')->unsigned();
-            $table->string('no_telp');
-            $table->string('alamat');
+            $table->string('no_telp')->nullable();
+            $table->string('alamat')->nullable();
             $table->string('foto')->nullable();
             $table->timestamps();
 

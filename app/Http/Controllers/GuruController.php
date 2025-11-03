@@ -8,155 +8,128 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\File;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Imports\GuruImport;
+use App\Exports\GuruTemplateExport;
 
 class GuruController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function index()
     {
-        $mapel = Mapel::orderBy('nama_mapel', 'asc')->get();
-        $guru = Guru::orderBy('nama', 'asc')->get();
-        return view('pages.admin.guru.index', compact('guru', 'mapel'));
+        $allMapels = Mapel::orderBy('nama_mapel', 'asc')->get();
+    $guru = Guru::with('mapels')->orderBy('nama', 'asc')->get();
+
+    return view('pages.admin.guru.index', [
+        'guru' => $guru,
+        'allMapels' => $allMapels,
+    ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        abort(404);
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(Request $request)
     {
-
-        $this->validate($request, [
-            'nama' => 'required',
+        $request->validate([
+            'nama' => 'required|string|max:255',
             'nip' => 'required|unique:gurus',
-            'no_telp' => 'required',
-            'alamat' => 'required',
-            'mapel_id' => 'required',
-            'foto' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048'
-        ], [
-            'nip.unique' => 'NIP sudah terdaftar',
+            'no_telp' => 'required|string|max:20',
+            'alamat' => 'required|string',
+            'mapels' => 'required|array|min:1',
+            'mapels.*' => 'exists:mapels,id',
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
-        if(isset($request->foto)){
-            $file = $request->file('foto');
-            $namaFoto = time() . '.' . $file->getClientOriginalExtension();
-            $foto = $file->storeAs('images/guru', $namaFoto, 'public');
-        }
+        $fotoPath = $request->file('foto')->store('images/guru', 'public');
 
-        $guru = new Guru;
-        $guru->nama = $request->nama;
-        $guru->nip = $request->nip;
-        $guru->no_telp = $request->no_telp;
-        $guru->alamat = $request->alamat;
-        $guru->mapel_id = $request->mapel_id;
-        $guru->foto = $foto;
-        $guru->save();
+        $guru = Guru::create([
+            'nama' => $request->nama,
+            'nip' => $request->nip,
+            'no_telp' => $request->no_telp,
+            'alamat' => $request->alamat,
+            'foto' => $fotoPath,
+        ]);
 
+        $guru->mapels()->attach($request->mapels);
 
-        return redirect()->route('guru.index')->with('success', 'Data guru berhasil ditambahkan');
+        return redirect()->route('guru.index')->with('success', 'Data guru berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function show($id)
     {
-        $id = Crypt::decrypt($id);
-        $guru = Guru::findOrFail($id);
-
+        $guru = Guru::with('mapels')->findOrFail(Crypt::decrypt($id));
         return view('pages.admin.guru.profile', compact('guru'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function edit($id)
     {
-        $id = Crypt::decrypt($id);
-        $mapel = Mapel::all();
-        $guru = Guru::findOrFail($id);
+        $guru = Guru::with('mapels')->findOrFail(Crypt::decrypt($id));
+        $mapel = Mapel::orderBy('nama_mapel')->get();
 
         return view('pages.admin.guru.edit', compact('guru', 'mapel'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function update(Request $request, $id)
     {
-        $this->validate($request, [
-            'nip' => 'required|unique:gurus'
-        ], [
-            'nip.unique' => 'NIP sudah terdaftar',
+        $guru = Guru::findOrFail($id);
+
+        $request->validate([
+            'nama' => 'required|string|max:255',
+            'nip' => 'required|unique:gurus,nip,' . $guru->id,
+            'no_telp' => 'required|string|max:20',
+            'alamat' => 'required|string',
+            'mapels' => 'required|array|min:1',
+            'mapels.*' => 'exists:mapels,id',
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
-        $guru = Guru::find($id);
-        $guru->nama = $request->input('nama');
-        $guru->nip = $request->input('nip');
-        $guru->no_telp = $request->input('no_telp');
-        $guru->alamat = $request->input('alamat');
-        $guru->mapel_id = $request->input('mapel_id');
+        $data = $request->only(['nama', 'nip', 'no_telp', 'alamat']);
 
-        if($request->hasFile('foto'))
-        {
-            $lokasi = 'images/guru/'.$guru->foto;
-            if(File::exists($lokasi)) {
-                File::delete($lokasi);
+        if ($request->hasFile('foto')) {
+            if ($guru->foto && File::exists(storage_path('app/public/' . $guru->foto))) {
+                File::delete(storage_path('app/public/' . $guru->foto));
             }
-            $foto = $request->file('foto');
-            $namaFoto = time() . '.' . $foto->getClientOriginalExtension();
-            $tujuanFoto = public_path('/images/guru');
-            $foto->move($tujuanFoto, $namaFoto);
-            $guru->foto = $namaFoto;
+            $data['foto'] = $request->file('foto')->store('images/guru', 'public');
         }
 
-        $guru->update();
+        $guru->update($data);
+        $guru->mapels()->sync($request->mapels);
 
-        return redirect()->route('guru.index')->with('success', 'Data guru berhasil diperbarui');
+        return redirect()->route('guru.index')->with('success', 'Data guru berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
     public function destroy($id)
     {
         $guru = Guru::find($id);
-        $guru->delete();
 
-        // Hapus data user
-        if($user = User::where('id', $guru->user_id)->first()){
+        if (!$guru) {
+            return back()->with('error', 'Data guru tidak ditemukan.');
+        }
+
+        if ($guru->foto && File::exists(storage_path('app/public/' . $guru->foto))) {
+            File::delete(storage_path('app/public/' . $guru->foto));
+        }
+
+        if ($guru->user_id && $user = User::find($guru->user_id)) {
             $user->delete();
         }
 
-        return back()->with('success', 'Data mapel berhasil dihapus!');
+        $guru->delete();
+
+        return back()->with('success', 'Data guru berhasil dihapus.');
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate(['file' => 'required|mimes:csv,xls,xlsx']);
+
+        try {
+            Excel::import(new GuruImport, $request->file('file'));
+            return redirect()->route('guru.index')->with('success', 'Data guru berhasil diimpor.');
+        } catch (\Exception $e) {
+            return redirect()->route('guru.index')->with('error', 'Gagal impor: ' . $e->getMessage());
+        }
+    }
+
+    public function exportTemplate()
+    {
+        return Excel::download(new GuruTemplateExport, 'template_guru.xlsx');
     }
 }

@@ -27,8 +27,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-    return view('l');
-})->middleware('auth');
+    return redirect()->route('home');
+});
 
 Auth::routes();
 
@@ -61,15 +61,24 @@ Route::group(['middleware' => ['auth', 'checkRole:orangtua']], function () {
 });
 Route::group(['middleware' => ['auth', 'checkRole:admin']], function () {
     Route::get('/admin/dashboard', [HomeController::class, 'admin'])->name('admin.dashboard');
+
     Route::resource('jurusan', JurusanController::class);
     Route::resource('mapel', MapelController::class);
+
+    // letakkan import & export SEBELUM resource guru
+    Route::post('guru/import', [GuruController::class, 'import'])->name('guru.import');
+    Route::get('guru/export-template', [GuruController::class, 'exportTemplate'])->name('guru.export_template');
+
+    // ini baru resource utamanya
     Route::resource('guru', GuruController::class);
+
     Route::resource('kelas', KelasController::class);
-    Route::get('/siswa/download-template', [SiswaController::class, 'downloadTemplate'])->name('siswa.download_template');
     Route::resource('user', UserController::class);
     Route::resource('jadwal', JadwalController::class);
     Route::resource('pengumuman', PengumumanSekolahController::class);
     Route::resource('pengaturan', PengaturanController::class);
+
+    // siswa juga diatur sama seperti guru
     Route::post('siswa/import', [SiswaController::class, 'import'])->name('siswa.import');
     Route::get('siswa/export-template', [SiswaController::class, 'exportTemplate'])->name('siswa.export_template');
     Route::resource('siswa', SiswaController::class);

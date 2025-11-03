@@ -23,10 +23,15 @@
                         </div>
                         <div class="profile-widget-description pb-0">
                             <div class="profile-widget-name">{{ $guru->nama }}
-                                <div class="text-muted d-inline font-weight-normal">
-                                    <div class="slash"></div> Guru {{ $guru->mapel->nama_mapel }}
-                                </div>
-                            </div>
+        <div class="text-muted d-inline font-weight-normal">
+            <div class="slash"></div> 
+          
+            Guru
+            @foreach($guru->mapels as $mapel)
+                <span class="badge badge-info">{{ $mapel->nama_mapel }}</span>
+            @endforeach
+        </div>
+    </div>
                             <label for="alamat">Alamat</label>
                             <p>{{ $guru->alamat }}</p>
                         </div>

@@ -11,8 +11,13 @@ class Mapel extends Model
 
     protected $fillable = ['nama_mapel', 'jurusan_id'];
 
-    public function jurusan()
-    {
-        return $this->belongsTo(Jurusan::class);
+    public function jurusans() {
+        // Sebuah Mapel bisa ada di BANYAK jurusan
+        return $this->belongsToMany(Jurusan::class, 'jurusan_mapel');
+    }
+
+    public function gurus() {
+        // Sebuah Mapel bisa diajar oleh BANYAK guru
+        return $this->belongsToMany(Guru::class, 'guru_mapel');
     }
 }

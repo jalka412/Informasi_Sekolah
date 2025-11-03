@@ -15,9 +15,9 @@ class Jurusan extends Model
         'singkatan',
     ];
 
-    public function mapel()
-    {
-        return $this->hasMany(Mapel::class);
+    public function mapels() {
+        // Sebuah Jurusan memiliki BANYAK mapel
+        return $this->belongsToMany(Mapel::class, 'jurusan_mapel');
     }
 
     public function kelas()

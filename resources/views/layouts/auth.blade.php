@@ -14,20 +14,25 @@
                 <div class="row">
                     <div class="col-12 col-sm-8 offset-sm-2 col-md-6 offset-md-3 col-lg-6 offset-lg-3">
                         <div class="login-brand">
-                            <img src="{{ URL::asset($pengaturan->logo) ?? 'https://via.placeholder.com/300' }}" alt="logo" width="100" class="shadow-lights">
+                            <img src="{{ isset($pengaturan) && $pengaturan->logo ? URL::asset($pengaturan->logo) : 'https://via.placeholder.com/300' }}" 
+                                 alt="logo" width="100" class="shadow-light">
                             <p class="mt-4">{{ $pengaturan->name ?? config('app.name') }}</p>
                         </div>
+
                         @if(session()->has('info'))
-                        <div class="alert alert-primary">
-                            {{ session()->get('info') }}
-                        </div>
+                            <div class="alert alert-primary">
+                                {{ session('info') }}
+                            </div>
                         @endif
+
                         @if(session()->has('status'))
-                        <div class="alert alert-info">
-                            {{ session()->get('status') }}
-                        </div>
+                            <div class="alert alert-info">
+                                {{ session('status') }}
+                            </div>
                         @endif
+
                         @yield('content')
+
                         <div class="simple-footer">
                             Copyright &copy; SMKN 1 MAJALAYA {{ date('Y') }}
                         </div>
