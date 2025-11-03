@@ -18,8 +18,8 @@ class CreateSiswasTable extends Migration
             $table->biginteger('user_id')->unsigned()->nullable();
             $table->string('nis');
             $table->string('nama');
-            $table->string('telp');
-            $table->string('alamat');
+            $table->string('telp')->nullable();
+            $table->string('alamat')->nullable();
             $table->string('foto')->nullable();
             $table->bigInteger('kelas_id')->unsigned();
             $table->timestamps();

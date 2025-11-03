@@ -15,7 +15,7 @@ class JurusanSeeder extends Seeder
     public function run()
     {
         Jurusan::create([
-            'nama_jurusan' => 'TJKT' // Teknik Jaringan Komputer dan Telekomunikasi
+            'nama_jurusan' => 'TJK' // Teknik Jaringan Komputer dan Telekomunikasi
         ]);
         Jurusan::create([
             'nama_jurusan' => 'TSM' // Teknik Sepeda Motor

@@ -10,8 +10,12 @@
                     <div class="card-header d-flex justify-content-between">
                         <h4>List Siswa</h4>
                         <div>
-                            <button class="btn btn-primary" data-toggle="modal" data-target="#exampleModal"><i class="nav-icon fas fa-folder-plus"></i>&nbsp; Tambah Data Siswa</button>
-                            <button class="btn btn-success" data-toggle="modal" data-target="#importModal"><i class="nav-icon fas fa-file-import"></i>&nbsp; Import Data Siswa</button>
+                            <button class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
+                                <i class="nav-icon fas fa-folder-plus"></i>&nbsp; Tambah Data Siswa
+                            </button>
+                            <button class="btn btn-success" data-toggle="modal" data-target="#importModal">
+                                <i class="nav-icon fas fa-file-import"></i>&nbsp; Import Data Siswa
+                            </button>
                         </div>
                     </div>
                     <div class="card-body">
@@ -26,6 +30,8 @@
                                         <th>Kelas</th>
                                         <th>Status</th>
                                         <th>Foto</th>
+                                        <th>No. Telp</th>
+                                        <th>Alamat</th>
                                         <th>Aksi</th>
                                     </tr>
                                 </thead>
@@ -36,26 +42,38 @@
                                         <td>{{ $data->nama }}</td>
                                         <td>{{ $data->nis }}</td>
                                         <td>{{ $data->kelas->nama_kelas ?? '' }}</td>
-                                        <td> @if ($data->status == 'Murid Baru')
-        <div class="badge badge-info">Murid Baru</div> @elseif ($data->status == 'Aktif')
-        <div class="badge badge-success">Aktif</div>
-    @elseif ($data->status == 'Lulus')
-        <div class="badge badge-primary">Lulus</div>
-    @else
-        <div class="badge badge-danger">Keluar</div>
-    @endif
-</td>
                                         <td>
-    <img src="{{ $data->foto ? Storage::url($data->foto) : asset('img/default-avatar.jpg') }}" alt="Foto {{ $data->nama }}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
-</td>
+                                            @if ($data->status == 'Murid Baru')
+                                                <div class="badge badge-info">Murid Baru</div>
+                                            @elseif ($data->status == 'Aktif')
+                                                <div class="badge badge-success">Aktif</div>
+                                            @elseif ($data->status == 'Lulus')
+                                                <div class="badge badge-primary">Lulus</div>
+                                            @else
+                                                <div class="badge badge-danger">Keluar</div>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            <img src="{{ $data->foto ? Storage::url($data->foto) : asset('img/default-avatar.jpg') }}"
+                                                alt="Foto {{ $data->nama }}"
+                                                style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                                        </td>
+                                        <td>{{ $data->telp ?? '-' }}</td>
+                                        <td>{{ Str::limit($data->alamat ?? '-', 40, '...') }}</td>
                                         <td>
                                             <div class="d-flex">
-                                                <a href="{{ route('siswa.show', Crypt::encrypt($data->id)) }}" class="btn btn-primary btn-sm" style="margin-right: 8px"><i class="nav-icon fas fa-user"></i> &nbsp; Profile</a>
-                                                <a href="{{ route('siswa.edit', Crypt::encrypt($data->id)) }}" class="btn btn-success btn-sm"><i class="nav-icon fas fa-edit"></i> &nbsp; Edit</a>
+                                                <a href="{{ route('siswa.show', Crypt::encrypt($data->id)) }}" class="btn btn-primary btn-sm" style="margin-right: 8px">
+                                                    <i class="nav-icon fas fa-user"></i> &nbsp; Profile
+                                                </a>
+                                                <a href="{{ route('siswa.edit', Crypt::encrypt($data->id)) }}" class="btn btn-success btn-sm">
+                                                    <i class="nav-icon fas fa-edit"></i> &nbsp; Edit
+                                                </a>
                                                 <form method="POST" action="{{ route('siswa.destroy', $data->id) }}">
                                                     @csrf
                                                     @method('delete')
-                                                    <button class="btn btn-danger btn-sm show_confirm" data-toggle="tooltip" title='Delete' style="margin-left: 8px"><i class="nav-icon fas fa-trash-alt"></i> &nbsp; Hapus</button>
+                                                    <button class="btn btn-danger btn-sm show_confirm" data-toggle="tooltip" title='Delete' style="margin-left: 8px">
+                                                        <i class="nav-icon fas fa-trash-alt"></i> &nbsp; Hapus
+                                                    </button>
                                                 </form>
                                             </div>
                                         </td>
@@ -67,6 +85,9 @@
                     </div>
                 </div>
             </div>
+
+            {{-- Modal Tambah Siswa --}}
+            {{-- (Biarkan seperti kode kamu sebelumnya) --}}
             <div class="modal fade" tabindex="-1" role="dialog" id="exampleModal">
                 <div class="modal-dialog" role="document">
                     <div class="modal-content">
@@ -140,10 +161,12 @@
                     </div>
                 </div>
             </div>
+
         </div>
     </div>
 </section>
 
+{{-- Modal Import Data Siswa --}}
 <div class="modal fade" id="importModal" tabindex="-1" role="dialog" aria-labelledby="importModalLabel" aria-hidden="true">
   <div class="modal-dialog" role="document">
     <div class="modal-content">
@@ -180,26 +203,23 @@
 <script type="text/javascript">
     $('.show_confirm').click(function(event) {
         var form = $(this).closest("form");
-        var name = $(this).data("name");
         event.preventDefault();
         swal({
-                title: `Yakin ingin menghapus data ini?`
-                , text: "Data akan terhapus secara permanen!"
-                , icon: "warning"
-                , buttons: true
-                , dangerMode: true
-            , })
-            .then((willDelete) => {
-                if (willDelete) {
-                    form.submit();
-                }
-            });
+            title: `Yakin ingin menghapus data ini?`,
+            text: "Data akan terhapus secara permanen!",
+            icon: "warning",
+            buttons: true,
+            dangerMode: true,
+        }).then((willDelete) => {
+            if (willDelete) {
+                form.submit();
+            }
+        });
     });
 
     $('.custom-file-input').on('change', function() {
         let fileName = $(this).val().split('\\').pop();
         $(this).next('.custom-file-label').addClass("selected").html(fileName);
     });
-
 </script>
 @endpush

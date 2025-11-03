@@ -45,7 +45,7 @@ class DatabaseSeeder extends Seeder
     {
         // Ambil semua jurusan
         $allJurusans = Jurusan::all();
-        $tjkt = Jurusan::where('nama_jurusan', 'TJKT')->first();
+        $tjkt = Jurusan::where('nama_jurusan', 'TJK')->first();
         $tsm = Jurusan::where('nama_jurusan', 'TSM')->first();
         $dkv = Jurusan::where('nama_jurusan', 'DKV')->first();
         $tei = Jurusan::where('nama_jurusan', 'TEI')->first();

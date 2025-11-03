@@ -9,19 +9,13 @@ class Guru extends Model
 {
     use HasFactory;
 
-    /**
-     * PERBAIKAN:
-     * 1. Hapus 'mapel_id'
-     * 2. Tambahkan semua kolom kepegawaian baru yang kita migrasikan
-     */
     protected $fillable = [
         'nip', 
         'nama', 
         'no_telp', 
         'alamat', 
         'foto',
-        'user_id', // Pastikan user_id juga ada di sini
-        // Kolom Kepegawaian Baru
+        'user_id',
         'jenis_kelamin',
         'tempat_lahir',
         'tgl_lahir',
@@ -37,9 +31,7 @@ class Guru extends Model
     ];
 
     /**
-     * PERBAIKAN:
-     * Ganti relasi 'mapel()' (singular, belongsTo)
-     * menjadi 'mapels()' (plural, belongsToMany)
+     * Relasi Many-to-Many ke Mapel
      */
     public function mapels() 
     {
@@ -47,10 +39,18 @@ class Guru extends Model
     }
 
     /**
-     * Relasi ke User (opsional tapi bagus untuk dimiliki)
+     * Relasi ke User (opsional)
      */
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * ✅ Relasi ke Kelas (satu guru bisa jadi wali satu kelas)
+     */
+    public function kelas()
+    {
+        return $this->hasOne(Kelas::class, 'guru_id', 'id');
     }
 }

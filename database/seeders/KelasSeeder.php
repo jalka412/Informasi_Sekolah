@@ -24,12 +24,12 @@ class KelasSeeder extends Seeder
         }
 
         // Ambil Jurusan
-        $tjkt = Jurusan::where('nama_jurusan', 'TJKT')->first();
+        $tjkt = Jurusan::where('nama_jurusan', 'TJK')->first();
         $tsm = Jurusan::where('nama_jurusan', 'TSM')->first();
 
         if ($waliKelas && $tjkt) {
             Kelas::create([
-                'nama_kelas' => 'X TJKT 1',
+                'nama_kelas' => 'XII TJK 2',
                 'jurusan_id' => $tjkt->id,
                 'guru_id' => $waliKelas->id, // ID Wali Kelas
             ]);

@@ -103,11 +103,14 @@
                                         
                                         <div class="form-group">
                                             <label for="mapels">Mapel yang Diampu</label>
-                                            <select id="mapels" name="mapels[]" class="select2 form-control @error('mapels') is-invalid @enderror" multiple="">
-                                                @foreach ($mapel as $data )
-                                                <option value="{{ $data->id }}">{{ $data->nama_mapel }}</option>
-                                                @endforeach
-                                            </select>
+                                            <select id="mapels" name="mapels[]" class="select2 form-control @error('mapels') is-invalid @enderror" multiple>
+    @foreach ($allMapels as $itemMapel)
+        <option value="{{ $itemMapel->id }}"
+            @if(is_array(old('mapels')) && in_array($itemMapel->id, old('mapels'))) selected @endif>
+            {{ $itemMapel->nama_mapel }}
+        </option>
+    @endforeach
+</select>
                                         </div>
                                         <div class="form-group">
                                             <label>Alamat</label> <textarea id="alamat" name="alamat" class="form-control @error('alamat') is-invalid @enderror" placeholder="{{ __('Alamat') }}">{{ old('alamat') }}</textarea> </div>
